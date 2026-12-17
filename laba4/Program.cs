@@ -1,109 +1,90 @@
 ﻿using System;
-using System.Collections.Generic;
 
 class Program
 {
-    static void testAPlusBSquare<T>(T a, T b) where T : IMyNumber<T>
+    static void Main()
     {
-        Console.WriteLine("Тест (a+b)^2=a^2+2ab+b^2  a = " + a + ", b = " + b + " ===");
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-        T aPlusB = a.Add(b);
+        BankAccount account = new BankAccount(0);
 
-        Console.WriteLine("a = " + a);
-        Console.WriteLine("b = " + b);
-        Console.WriteLine("(a + b) = " + aPlusB);
-        Console.WriteLine("(a+b)^2 = " + aPlusB.Multiply(aPlusB));
-        Console.WriteLine(" = = = ");
+        bool running = true;
 
-        T curr = a.Multiply(a);
-
-        Console.WriteLine("a^2 = " + curr);
-
-        T wholeRightPart = curr;
-
-        curr = a.Multiply(b);
-        curr = curr.Add(curr);
-
-        Console.WriteLine("2*a*b = " + curr);
-
-        wholeRightPart = wholeRightPart.Add(curr);
-        curr = b.Multiply(b);
-
-        Console.WriteLine("b^2 = " + curr);
-
-        wholeRightPart = wholeRightPart.Add(curr);
-
-        Console.WriteLine("a^2+2ab+b^2 = " + wholeRightPart);
-        Console.WriteLine("=== Finishing testing (a+b)^2=a^2+2ab+b^2 with a = " + a + ", b = " + b + " ===");
-    }
-
-    static void testSquaresDifference<T>(T a, T b) where T : IMyNumber<T>
-    {
-        Console.WriteLine("Перевірка різниці квадратів");
-
-        Console.WriteLine("a = " + a);
-        Console.WriteLine("b = " + b);
-
-        T left = a.Subtract(b);
-
-        T aSquare = a.Multiply(a);
-        T bSquare = b.Multiply(b);
-
-        T numerator = aSquare.Subtract(bSquare);
-        T denominator = a.Add(b);
-
-        T right = numerator.Divide(denominator);
-
-        Console.WriteLine("a - b = " + left);
-        Console.WriteLine("a^2 - b^2 = " + numerator);
-        Console.WriteLine("a + b = " + denominator);
-        Console.WriteLine("(a^2-b^2)/(a+b) = " + right);
-    }
-
-    static void testDivideByZero<T>(T a, T zero) where T : IMyNumber<T>
-    {
-        try
+        while (running)
         {
-            a.Divide(zero);
-            Console.WriteLine("Error: division by zero allowed");
+            Console.WriteLine("Баланс: " + account);
+            Console.WriteLine("1 - Поповнити рахунок");
+            Console.WriteLine("2 - Зняти гроші");
+            Console.WriteLine("3 - Депозит");
+            Console.WriteLine("4 - Кредит");
+            Console.WriteLine("0 - Вихід");
+
+            int choice = int.Parse(Console.ReadLine());
+
+            try
+            {
+                switch (choice)
+                {
+                    case 1:
+                        Console.Write("Введіть суму поповнення: ");
+                        decimal add = decimal.Parse(Console.ReadLine());
+
+                        if (add > 0)
+                            account = account.Add(new BankAccount(add));
+                        break;
+
+                    case 2:
+                        Console.Write("Введіть суму зняття: ");
+                        decimal money = decimal.Parse(Console.ReadLine());
+
+                        if (money > 0)
+                            account = account.Subtract(new BankAccount(money));
+                        break;
+
+                    case 3:
+                        Console.Write("Відсоток депозиту: ");
+                        decimal percent = decimal.Parse(Console.ReadLine());
+
+                        if (percent >= 0)
+                        {
+                            BankAccount deposit = account.Multiply(
+                                new BankAccount(1 + percent / 100));
+
+                            Console.WriteLine("Сума через рік: " + deposit);
+                        }
+                        break;
+
+                    case 4:
+                        Console.Write("Сума кредиту: ");
+                        decimal credit = decimal.Parse(Console.ReadLine());
+
+                        Console.Write("Кількість місяців: ");
+                        int months = int.Parse(Console.ReadLine());
+
+                        if (credit > 0 && months >= 0)
+                        {
+                            BankAccount loan = new BankAccount(credit);
+
+                            BankAccount payment = loan.Divide(
+                                new BankAccount(months));
+
+                            Console.WriteLine("Платіж за місяць: " + payment);
+                        }
+                        break;
+
+                    case 0:
+                        running = false;
+                        break;
+
+                    default:
+                        Console.WriteLine("Неправильний вибір!");
+                        break;
+                }
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e.Message);
+            }
         }
-        catch (DivideByZeroException)
-        {
-            Console.WriteLine("Division by zero is forbidden");
-        }
-    }
-
-    static void Main(string[] args)
-    {
-        testAPlusBSquare(new MyFrac(1, 3), new MyFrac(1, 6));
-        testAPlusBSquare(new MyComplex(1, 3), new MyComplex(1, 6));
-
-        testSquaresDifference(new MyFrac(1, 3), new MyFrac(1, 6));
-        testSquaresDifference(new MyComplex(1, 3), new MyComplex(1, 6));
-
-        Console.WriteLine("Ділення на нуль");
-
-        testDivideByZero(new MyFrac(1, 3), new MyFrac(0));
-        testDivideByZero(new MyComplex(1, 3), new MyComplex(0));
-
-        List<MyFrac> fractions = new List<MyFrac>()
-        {
-            new MyFrac(3, 4),
-            new MyFrac(1, 2),
-            new MyFrac(-1, 3),
-            new MyFrac(1, 4),
-            new MyFrac(5, 6)
-        };
-
-        fractions.Sort();
-
-        Console.WriteLine("Впорядковані дроби");
-
-        foreach (MyFrac f in fractions)
-        {
-            Console.WriteLine(f);
-        }
-
-        Console.ReadKey();
     }
 }
